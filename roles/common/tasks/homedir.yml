@@ -6,12 +6,13 @@
       #
       # The values are relative pathnames from the home directory and
       # will be translated on a per-path-element basis into the users locale
-      DESKTOP=documents/desktop
-      DOWNLOAD=downloads
-      TEMPLATES=documents/templates
-      PUBLICSHARE=documents/public
       DOCUMENTS=documents
+      DESKTOP=documents/desktop
+      DOWNLOAD=documents/downloads
       MUSIC=documents/music
       PICTURES=documents/pictures
+      PROJECTS=documents/projects
+      PUBLICSHARE=documents/public
+      TEMPLATES=documents/templates
       VIDEOS=documents/videos
 

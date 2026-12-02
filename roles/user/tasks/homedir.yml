@@ -6,6 +6,7 @@
   with_items:
     - bin
     - python
+    - projects
 
 - name: remove local user-dirs
   file:
@@ -21,6 +22,7 @@
     - Downloads
     - Music
     - Public
+    - Projects
     - Videos
     - Desktop
     - Pictures
@@ -29,4 +31,12 @@
 - name: update user-dirs
   command: xdg-user-dirs-update
       
+- name: update file browser bookmarks
+  copy:
+    dest: "/home/{{ user_login }}/.config/gtk-3.0/bookmarks"
+    content: |
+      file:///home/jacquem/projects Projects
+      file:///home/jacquem/python Python
+      file:///home/jacquem/documents Documents
+      file:///home/jacquem/documents/downloads Downloads
 
