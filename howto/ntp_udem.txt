@@ -1,0 +1,5 @@
+sudo timedatectl set-ntp no
+echo "NTP=tic.iro.umontreal.ca" | sudo tee -a /etc/systemd/timesyncd.conf
+sudo timedatectl set-timezone America/Montreal
+sudo systemctl restart --now systemd-timesyncd.service
+sudo systemctl enable --now systemd-timesyncd.service
