@@ -23,7 +23,7 @@
     
 - name: unarchive zotero
   unarchive:
-    src: "/opt/downloads/Zotero-{{ getzotero.stdout }}_linux-x86_64.tar.bz2"
+    src: "/opt/downloads/Zotero-{{ getzotero.stdout }}_linux-x86_64.tar.xz"
     dest: "/opt/zotero"
     creates: "/opt/zotero/Zotero_linux-x86_64"
 
