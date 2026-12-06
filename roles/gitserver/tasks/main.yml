@@ -11,9 +11,9 @@
     name: git
     home: /home/git
     shell: /usr/bin/git-shell
-    #shell: /bin/bash
+    password: "*"
     system: true
-  
+
 - name: create git repository
   ansible.builtin.file:
     path: /home/git/repo
@@ -21,7 +21,7 @@
     owner: git
     group: git
     mode: "0755"
-  
+
 - name: create git shell directory
   ansible.builtin.file:
     path: /home/git/git-shell-commands
@@ -29,7 +29,7 @@
     owner: git
     group: git
     mode: "0700"
-  
+
 - name: copy git shell commands
   ansible.builtin.copy:
     src: '{{ item }}'
