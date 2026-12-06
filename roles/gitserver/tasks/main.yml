@@ -1,0 +1,107 @@
+
+- name: install git
+  ansible.builtin.package:
+    name:
+      - git
+      - git-daemon
+    state: present
+
+- name: create git user
+  ansible.builtin.user:
+    name: git
+    home: /home/git
+    shell: /usr/bin/git-shell
+    #shell: /bin/bash
+    system: true
+  
+- name: create git repository
+  ansible.builtin.file:
+    path: /home/git/repo
+    state: directory
+    owner: git
+    group: git
+    mode: "0755"
+  
+- name: create git shell directory
+  ansible.builtin.file:
+    path: /home/git/git-shell-commands
+    state: directory
+    owner: git
+    group: git
+    mode: "0700"
+  
+- name: copy git shell commands
+  ansible.builtin.copy:
+    src: '{{ item }}'
+    dest: /home/git/git-shell-commands/{{ item | basename }}
+    owner: git
+    group: git
+    mode: "0700"
+    force: yes
+  with_fileglob: "{{ role_path }}/commands/*"
+
+- name: set git home permission
+  ansible.builtin.file:
+    path: /home/git
+    mode: "0750"
+
+- name: create read-only git user
+  ansible.builtin.user:
+    name: git-ro
+    group: git
+    home: /home/git-ro
+    shell: /usr/bin/git-shell
+    system: true
+
+- name: create link to read-only git repository
+  ansible.builtin.file:
+    path: /home/git-ro/repo
+    src: /home/git/repo
+    state: link
+    follow: false
+    owner: git
+    group: git
+    mode: "0755"
+
+- name: configure git for user git-ro
+  ansible.builtin.copy:
+    content: |
+      [safe]
+          directory = /home/git/repo/*
+    dest: /home/git-ro/.gitconfig
+    owner: git-ro
+    group: git
+    mode: "0644"
+
+- name: create systemd service for git daemon
+  ansible.builtin.copy:
+    content: |
+      [Unit]
+      Description=git daemon
+      After=network.target
+
+      [Service]
+      ExecStart=/usr/bin/git daemon --reuseaddr \
+        --export-all --base-path=/home/git/repo/ /home/git/repo/
+      Restart=always
+      RestartSec=5
+      User=git-ro
+      Group=git
+
+      [Install]
+      WantedBy=multi-user.target
+    dest: /etc/systemd/system/git-daemon.service
+
+- name: enable and start git daemon
+  ansible.builtin.systemd:
+    name: git-daemon
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: open git port
+  firewalld:
+    service: git
+    state: enabled
+    immediate: yes
+    permanent: yes
