@@ -1,0 +1,57 @@
+
+- name: install rsync and rsync-daemon packages
+  ansible.builtin.dnf:
+    name:
+      - rsync
+      - rsync-daemon
+    state: present
+
+- name: create shared directory with proper permissions
+  ansible.builtin.file:
+    path: "{{ rsync_share_path }}"
+    state: directory
+    owner: nobody
+    group: nobody
+    mode: "0755"
+
+- name: set SELinux file context for rsync share directory
+  community.general.sefcontext:
+    target: "{{ rsync_share_path }}(/.*)?"
+    setype: rsync_data_t
+    state: present
+  notify: restore SELinux context
+
+- name: configure /etc/rsyncd.conf
+  ansible.builtin.copy:
+    dest: /etc/rsyncd.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      uid = nobody
+      gid = nobody
+      use chroot = yes
+      max connections = 4
+      pid file = /var/run/rsyncd.pid
+      log file = /var/log/rsyncd.log
+      reverse lookup = no
+
+      [{{ rsync_share_name }}]
+          path = {{ rsync_share_path }}
+          read only = yes
+          list = no
+          hosts allow = {{ rsync_allowed_hosts }}
+  notify: restart rsyncd
+
+- name: allow rsyncd through firewalld
+  ansible.posix.firewalld:
+    service: rsyncd
+    permanent: true
+    state: enabled
+    immediate: true
+
+- name: enable and start rsyncd service
+  ansible.builtin.systemd:
+    name: rsyncd
+    enabled: true
+    state: started
