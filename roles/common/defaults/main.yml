@@ -10,7 +10,7 @@ dnf_automatic_random_sleep: 300
 
 # [emitters]
 dnf_automatic_emit_via: stdio
-dnf_automatic_system_name: "{{ ansible_nodename }}"
+dnf_automatic_system_name: '{{ ansible_facts["nodename"] }}'
 
 # [command]
 dnf_automatic_command_format: cat

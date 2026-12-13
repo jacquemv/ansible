@@ -1,0 +1,3 @@
+rsync_share_name: "heart"
+rsync_share_path: "/srv/rsync/heart"
+rsync_allowed_hosts: "192.168.0.0/16"

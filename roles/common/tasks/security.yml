@@ -31,7 +31,7 @@
     value: 'false'
     no_extra_spaces: true
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 - name: enable the GNOME3 login number of failures
   ini_file:
@@ -40,7 +40,7 @@
     option: allowed-failures
     value: '5'
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 - name: prevent user modification of GNOME3 login number of failures
   lineinfile:
@@ -48,7 +48,7 @@
     regexp: ^/org/gnome/login-screen/allowed-failures
     line: /org/gnome/login-screen/allowed-failures
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 - name: disable GDM automatic login
   ini_file:
@@ -58,7 +58,7 @@
     value: 'false'
     no_extra_spaces: true
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 
 - name: enable GNOME3 screensaver idle activation
@@ -68,7 +68,7 @@
     option: idle_activation_enabled
     value: 'true'
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 - name: Set GNOME3 Screensaver Inactivity Timeout
   ini_file:
@@ -77,7 +77,7 @@
     option: idle-delay
     value: '900' # seconds = 15 min
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 - name: set GNOME3 screensaver lock delay after activation period
   ini_file:
@@ -86,7 +86,7 @@
     option: lock-delay
     value: uint32 5
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
 - name: enable GNOME3 screensaver lock after idle period
   ini_file:
@@ -95,4 +95,4 @@
     option: lock-enabled
     value: 'true'
     create: true
-  when: ansible_virtualization_role != "guest" or ansible_virtualization_type != "docker"
+  when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"

@@ -1,0 +1,22 @@
+
+git server
+----------
+
+install server:
+- install role gitserver
+- cd ~jacquem
+  sudo mkdir -m 0700 ~git/.ssh
+  sudo cp ~/.ssh/authorized_keys ~git/.ssh
+  sudo chown -R git:git ~git/.ssh
+
+create:
+  ssh -t git@server 'init <NAME>'
+
+pull (no authentication):
+  git clone git://server/<NAME>.git
+  cd <NAME>
+  git pull
+
+push:
+  git push ssh://git@server/~/repo/<NAME>.git  
+  

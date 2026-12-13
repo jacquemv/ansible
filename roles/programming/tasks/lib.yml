@@ -3,6 +3,9 @@
     name:
       - make
       - gcc-c++
+      - cppcheck
+      - libasan
+      - perf
       - SFCGAL
       - CGAL-devel
       - eigen3-devel
@@ -14,8 +17,8 @@
       - freeglut
       - freeglut-devel
       - ImageMagick
-      - mesa-libOSMesa
-      - mesa-libOSMesa-devel
+      - mesa-compat-libOSMesa
+      - mesa-compat-libOSMesa-devel
     state: latest
 
 - name: uninstall ffmpeg-free

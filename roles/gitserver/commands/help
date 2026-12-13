@@ -1,0 +1,7 @@
+#!/bin/sh
+
+echo """available commands on git-shell on $(uname -n)
+  ls: list all repositories.
+  init <name>: initialize new git repository with <name>
+  rm <name>: delete git repository with <name>
+"""

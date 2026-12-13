@@ -1,7 +1,7 @@
 
 - name: find latest zotero version
   shell:
-    cmd: 'wget -q -O - https://www.zotero.org/download/ | grep linux-x86_64 | cut -d: -f6 | cut -d\" -f2'
+    cmd: 'wget -q -O - https://www.zotero.org/download/ | grep linux-x86_64 | cut -d: -f6 | cut -d\" -f2 | grep .' 
   register: getzotero
 
 - name: zotero version
@@ -23,7 +23,7 @@
     
 - name: unarchive zotero
   unarchive:
-    src: "/opt/downloads/Zotero-{{ getzotero.stdout }}_linux-x86_64.tar.bz2"
+    src: "/opt/downloads/Zotero-{{ getzotero.stdout }}_linux-x86_64.tar.xz"
     dest: "/opt/zotero"
     creates: "/opt/zotero/Zotero_linux-x86_64"
 
