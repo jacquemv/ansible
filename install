@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+sudo dnf install make ansible ansible-lint -y
+sudo dnf update -y
