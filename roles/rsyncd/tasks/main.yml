@@ -10,14 +10,14 @@
   ansible.builtin.file:
     path: "{{ rsync_share_path }}"
     state: directory
-    owner: nobody
-    group: nobody
+    owner: jacquem
+    group: jacquem
     mode: "0755"
 
 - name: set SELinux file context for rsync share directory
   community.general.sefcontext:
     target: "{{ rsync_share_path }}(/.*)?"
-    setype: rsync_data_t
+    setype: public_content_t
     state: present
   notify: restore SELinux context
 
@@ -28,8 +28,8 @@
     group: root
     mode: "0644"
     content: |
-      uid = nobody
-      gid = nobody
+      uid = jacquem
+      gid = jacquem
       use chroot = yes
       max connections = 4
       pid file = /var/run/rsyncd.pid
