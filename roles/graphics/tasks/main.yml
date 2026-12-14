@@ -1,0 +1,26 @@
+- name: Install graphical packages
+  ansible.builtin.dnf:
+    name:
+      - ImageMagick
+      - gimp
+      - freeglut
+      - freeglut-devel
+      - autotrace
+      - mesa-compat-libOSMesa
+      - mesa-compat-libOSMesa-devel
+    state: present
+
+- name: Uninstall ffmpeg-free
+  ansible.builtin.dnf:
+    name:
+      - ffmpeg-free
+      - ffmpeg-free--devel
+    state: absent
+
+- name: Install ffmpeg
+  ansible.builtin.dnf:
+    name:
+      - ffmpeg
+      - ffmpeg-devel
+    state: present
+    allowerasing: true
