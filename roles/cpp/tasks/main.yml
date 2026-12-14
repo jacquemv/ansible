@@ -1,0 +1,32 @@
+- name: Install gcc
+  ansible.builtin.dnf:
+    name:
+      - make
+      - gcc-c++
+      - cppcheck
+      - libasan
+
+- name: Install clang
+  ansible.builtin.dnf:
+    name:
+      - clang
+      - clang-libs
+      - clang-analyzer
+      - clang-tidy
+
+- name: Install programming tools
+  ansible.builtin.dnf:
+    name:
+      - cloc
+      - perf
+
+- name: Install computational libraries
+  ansible.builtin.dnf:
+    name:
+      - SFCGAL
+      - CGAL-devel
+      - eigen3-devel
+      - OpenMesh
+      - OpenMesh-devel
+      - lapack
+      - octave
