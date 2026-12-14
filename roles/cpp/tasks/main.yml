@@ -12,7 +12,7 @@
       - clang
       - clang-libs
       - clang-analyzer
-      - clang-tidy
+      - clang-tools-extra
 
 - name: Install programming tools
   ansible.builtin.dnf:
