@@ -1,19 +1,18 @@
-- name: open ssh port
-  firewalld:
+- name: Open ssh port
+  ansible.posix.firewalld:
     service: ssh
     state: enabled
-    immediate: yes
-    permanent: yes
+    immediate: true
+    permanent: true
 
-- name: disable ssh root login
-  lineinfile:
+- name: Disable ssh root login
+  ansible.builtin.lineinfile:
     path: /etc/ssh/sshd_config
     regexp: '^PermitRootLogin*'
     line: "PermitRootLogin no"
-    
-- name: enable sshd
-  systemd: 
+
+- name: Enable sshd
+  ansible.builtin.systemd:
     name: sshd
     state: started
-    enabled: yes
-      
+    enabled: true

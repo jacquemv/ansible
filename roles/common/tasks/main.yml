@@ -1,16 +1,24 @@
 # install and update packages
-- include_tasks: dnf.yml
-- include_tasks: repo.yml
+- name: Configure dnf updates
+  ansible.builtin.include_tasks: dnf.yml
 
-# configure
-- include_tasks: bash.yml
-- include_tasks: git.yml
-- include_tasks: gnome.yml
-- include_tasks: homedir.yml
+- name: Setup dnf repositories
+  ansible.builtin.include_tasks: repo.yml
 
-# setup services
-- include_tasks: ssh.yml
+- name: Configure terminal
+  ansible.builtin.include_tasks: bash.yml
 
-# security
-- include_tasks: security.yml
+- name: Configure git defaults
+  ansible.builtin.include_tasks: git.yml
 
+- name: Configure gnome defaults
+  ansible.builtin.include_tasks: gnome.yml
+
+- name: Configure home directory defaults
+  ansible.builtin.include_tasks: homedir.yml
+
+- name: Setup ssh service
+  ansible.builtin.include_tasks: ssh.yml
+
+- name: Configure system security
+  ansible.builtin.include_tasks: security.yml
