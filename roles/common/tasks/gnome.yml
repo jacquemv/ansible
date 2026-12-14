@@ -1,19 +1,18 @@
 # requirements for ansible module dconf
-- name: install python3-devel
-  dnf:
+- name: Install python3-devel
+  ansible.builtin.dnf:
     name: python3-devel
-    state: latest
+    state: present
 
-- name: install gnome extensions-app and tweak-tool
-  dnf:
+- name: Install gnome extensions-app and tweak-tool
+  ansible.builtin.dnf:
     name:
       - gnome-extensions-app
       - gnome-tweak-tool
-    state: latest
+    state: present
 
-- name: install psutil python packages
-  pip:
+- name: Install psutil python packages
+  ansible.builtin.pip:
     name:
       - psutil
     executable: /usr/bin/pip3
-

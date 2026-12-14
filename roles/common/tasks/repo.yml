@@ -1,14 +1,11 @@
+- name: Install rpmfusion-free dnf repo
+  ansible.builtin.dnf:
+    name: https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts["distribution_version"] }}.noarch.rpm
+    state: present
+    disable_gpg_check: true
 
-
-- name: install rpmfusion-free dnf repo
-  dnf:
-    name: https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts["distribution_version"] }}.noarch.rpm 
-    state: latest
-    disable_gpg_check: yes
-
-
-- name: install rpmfusion-nonfree dnf repo
-  dnf:
+- name: Install rpmfusion-nonfree dnf repo
+  ansible.builtin.dnf:
     name: https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts["distribution_version"] }}.noarch.rpm
-    state: latest
-    disable_gpg_check: yes
+    state: present
+    disable_gpg_check: true

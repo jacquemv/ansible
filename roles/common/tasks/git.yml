@@ -1,6 +1,6 @@
 # modify file /etc/gitconfig
-- name: set system-wide git config
-  git_config:
+- name: Setup system-wide git config
+  community.general.git_config:
     name: "{{ item.name }}"
     value: "{{ item.value }}"
   with_items:

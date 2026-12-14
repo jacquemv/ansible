@@ -1,5 +1,5 @@
-- name: modify default user-dirs names
-  copy:
+- name: Modify default user-dirs names
+  ansible.builtin.copy:
     dest: /etc/xdg/user-dirs.defaults
     content: |
       # Default settings for user directories
@@ -15,4 +15,6 @@
       PUBLICSHARE=documents/public
       TEMPLATES=documents/templates
       VIDEOS=documents/videos
-
+    owner: root
+    group: root
+    mode: "0644"

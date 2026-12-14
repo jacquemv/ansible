@@ -1,46 +1,45 @@
-# update all packages
-- name: update fedora
-  dnf:
-    name: "*"
-    state: latest
-
-- name: install basic packages
-  dnf:
+- name: Install basic packages
+  ansible.builtin.dnf:
     name:
       - nano
       - cronie
       - cronie-anacron
-    state: latest
+    state: present
 
-- name: install automatic update
-  dnf:
+- name: Setup automatic update
+  ansible.builtin.dnf:
     name:
       - dnf5-plugin-automatic
     allowerasing: true
     state: present
 
-- name: dnf-automatic configuration file
-  template:
+- name: Create dnf-automatic configuration file
+  ansible.builtin.template:
     src: automatic.conf.j2
     dest: /etc/dnf/dnf5-plugins/automatic.conf
+    owner: root
+    group: root
+    mode: "0644"
 
 - name: Start and enable systemd timer for dnf-automatic
-  service:
+  ansible.builtin.service:
     name: dnf5-automatic.timer
     state: started
-    enabled: yes
+    enabled: true
 
-- name: enable crond
-  systemd:
+- name: Enable crond
+  ansible.builtin.systemd:
     name: crond.service
     state: started
-    enabled: yes
+    enabled: true
 
-- name: ensure GPG check enabled for local packages
-  ini_file:
+- name: Ensure GPG check is enabled for local packages
+  community.general.ini_file:
     dest: /etc/dnf/dnf.conf
     section: main
     option: localpkg_gpgcheck
     value: '1'
+    owner: root
+    group: root
+    mode: "0644"
     create: true
-

@@ -1,9 +1,8 @@
 # default configuration for all users
-
-- name: bash aliases and environment variables
-  blockinfile:
+- name: Define bash aliases and environment variables
+  ansible.builtin.blockinfile:
     path: /etc/profile.d/custom.sh
-    create: yes
+    create: true
     block: |
       alias l='ls'
       alias ll='ls -lh'
@@ -13,11 +12,14 @@
       export PYTHONPATH=$PYTHONPATH:$HOME/python
       export PATH=$HOME/bin:/opt/anaconda/bin:$PATH
       export PYOPENGL_PLATFORM=osmesa
+    owner: root
+    group: root
+    mode: "0644"
 
-- name: bash fancy color prompt
-  blockinfile:
+- name: Set bash fancy color prompt
+  ansible.builtin.blockinfile:
     path: /etc/profile.d/color_prompt.sh
-    create: yes
+    create: true
     block: |
       # Colors in terminal (bash)
       if [[ ! -z $BASH ]]; then
@@ -27,10 +29,12 @@
               PS1="\[\033[36m\][\[\033[m\]\[\033[32m\]\u@\h\[\033[m\] \[\033[92m\]\W\[\033[m\]\[\033[36m\]]\[\033[m\] $ "
           fi
       fi
+    owner: root
+    group: root
+    mode: "0644"
 
-- name: ls colors
-  lineinfile:
+- name: Define ls colors
+  ansible.builtin.lineinfile:
     path: /etc/DIR_COLORS
     regexp: '^DIR '
     line: 'DIR 01;94       # directory'
-
