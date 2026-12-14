@@ -10,6 +10,6 @@ anaconda_prefix: /opt/anaconda
 # file names
 anaconda_archive_url: "https://repo.anaconda.com/archive"
 anaconda_archive_path: "{{ anaconda_download_dir }}/anaconda-archive.html"
-anaconda_script_name: "Anaconda3-{{ getanaconda.stdout }}-Linux-x86_64.sh"
+anaconda_script_name: "Anaconda3-{{ anaconda_version.stdout }}-Linux-x86_64.sh"
 anaconda_script_url: "{{ anaconda_archive_url }}/{{ anaconda_script_name }}"
 anaconda_script_path: "{{ anaconda_download_dir }}/{{ anaconda_script_name }}"
