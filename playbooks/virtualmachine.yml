@@ -1,15 +1,32 @@
 ---
-- import_playbook: minimal.yml
+- name: Install minimal configuration
+  import_playbook: minimal.yml
 
-- hosts: local
-  become: yes
-
+- name: Install virtual machine
+  hosts: local
+  become: true
   tasks:
-  
-    - include_role:
-        name: programming
-   
-    - include_role:
-        name: writing
-        
-  
+
+    - name: Install VSCode
+      ansible.builtin.include_role:
+        name: vscode
+
+    - name: Install C++
+      ansible.builtin.include_role:
+        name: cpp
+
+    - name: Install python/anaconda
+      ansible.builtin.include_role:
+        name: anaconda
+
+    - name: Install graphical tools
+      ansible.builtin.include_role:
+        name: graphics
+
+    - name: Install LaTeX
+      ansible.builtin.include_role:
+        name: latex
+
+    - name: Install Zotero
+      ansible.builtin.include_role:
+        name: zotero

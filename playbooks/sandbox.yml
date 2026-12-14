@@ -1,14 +1,15 @@
 ---
-- import_playbook: minimal.yml
+- name: Install minimal configuration
+  import_playbook: minimal.yml
 
-- hosts: local
-  become: yes
-
+- name: Install sandbox system
+  hosts: local
+  become: true
   tasks:
-  - name: install packages
-    dnf:
-      name:
-        - keepassxc
-        - rclone
-      state: latest
 
+    - name: Install packages
+      ansible.builtin.dnf:
+        name:
+          - keepassxc
+          - rclone
+        state: present

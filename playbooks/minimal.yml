@@ -1,21 +1,23 @@
 ---
-- name: minimal installation and configuration
+- name: Install minimal configuration
   hosts: local
-  become: yes
+  become: true
 
   tasks:
-  
-    - include_role:
+
+    - name: Common installation
+      ansible.builtin.include_role:
         name: common
-    
-    - include_role:
+
+    - name: Install chrome
+      ansible.builtin.include_role:
         name: chrome
 
     # this assumes that an account 'jacquem' has been created
-    - include_role:
+    - name: Configure user environment
+      ansible.builtin.include_role:
         name: user
       vars:
         user_login: jacquem
         user_name: "Vincent Jacquemet"
         user_email: "vincent.jacquemet@umontreal.ca"
-  

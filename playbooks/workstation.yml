@@ -1,20 +1,16 @@
 ---
-- import_playbook: minimal.yml
+- name: Install virtual-machine configuration
+  import_playbook: virtualmachine.yml
 
-- hosts: local
-  become: yes
-
+- name: Install workstation
+  hosts: local
+  become: true
   tasks:
-        
-    - include_role:
-        name: programming
-        
-    - include_role:
-        name: writing
-    
-    - include_role:
-        name: disks
-    
-    - include_role:
-        name: backup
 
+    - name: Configure data disks
+      ansible.builtin.include_role:
+        name: disks
+
+    - name: Configure backup of home directories
+      ansible.builtin.include_role:
+        name: backup
