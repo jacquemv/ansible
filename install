@@ -1,3 +1,45 @@
 #!/usr/bin/env bash
-sudo dnf install make ansible ansible-lint -y
+
+# display help
+if [[ $# < 1 ]]; then
+    echo "usage: sudo ./install <playbook>"
+    echo "       sudo ./install --role <role1> [<role2>...]"
+    echo ""
+    echo "description:"
+    echo "    local installation and configuration"
+    echo ""
+    echo "arguments:"
+    echo "    playbook    minimal, workstation, virtualmachine,..."
+    echo "                (files ./playbooks/*.yml)"
+    echo "    role        common, anaconda, vscode,..."
+    echo "                (subdirectories ./roles/*)"
+    exit 0
+fi
+
+# ensure that the script is run as root
+if [ "$EUID" -ne 0 ]
+    then echo "error: use sudo to run the script"
+    exit 1
+fi
+
+# install roles
+if [[ ${1:0:6} == "--role" ]]; then # if starts with --role
+    shift
+    play="---\n- hosts: local\n  roles:\n"
+    for role in "$@"; do
+        play+="  - $role\n"
+    done
+    echo -e "$play" > .play.yml
+    ansible-playbook .play.yml
+    rm -f .play.yml
+    exit 0
+fi
+
+# install ansible
+dnf install ansible ansible-lint -y
+
+# update fedora
 sudo dnf update -y
+
+# run playbook
+ansible-playbook playbooks/$1.yml
