@@ -2,28 +2,28 @@
 # https://dnf.readthedocs.org/en/latest/automatic.html
 
 # [commands]
-dnf_automatic_apply_updates: true
-dnf_automatic_download_updates: true
-dnf_automatic_upgrade_type: default # or security
-dnf_automatic_random_sleep: 300
+common_dnf_automatic_apply_updates: true
+common_dnf_automatic_download_updates: true
+common_dnf_automatic_upgrade_type: default # or security
+common_dnf_automatic_random_sleep: 300
 
 # [emitters]
-dnf_automatic_emit_via: stdio
-dnf_automatic_system_name: '{{ ansible_facts["nodename"] }}'
+common_dnf_automatic_emit_via: stdio
+common_dnf_automatic_system_name: '{{ ansible_facts["nodename"] }}'
 
 # [command]
-dnf_automatic_command_format: cat
-dnf_automatic_stdin_format: "{body}"
+common_dnf_automatic_command_format: cat
+common_dnf_automatic_stdin_format: "{body}"
 
 # [command_email]
-dnf_automatic_email_command_format: "mail -s {subject} -r {email_from} {email_to}"
-dnf_automatic_email_stdin_format: "{body}"
+common_dnf_automatic_email_command_format: "mail -s {subject} -r {email_from} {email_to}"
+common_dnf_automatic_email_stdin_format: "{body}"
 
 # [email]
-dnf_automatic_email_from: root
-dnf_automatic_email_to: root
-dnf_automatic_email_host: localhost
+common_dnf_automatic_email_from: root
+common_dnf_automatic_email_to: root
+common_dnf_automatic_email_host: localhost
 
 # [base]
 # this dict can be used to override arbitrary settings from dnf.conf
-dnf_automatic_base_overrides: "{}"
+common_dnf_automatic_base_overrides: "{}"

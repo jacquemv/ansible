@@ -1,108 +1,112 @@
 # using the utility "Disks", rename data disks to "data1", "data2", etc.
-# then in each disk, create a directory "users" and in one of them 
+# then in each disk, create a directory "users" and in one of them
 # also a directory "backup"
 
-- name: get data disk devices
-  find:
+- name: Get data disk devices
+  ansible.builtin.find:
     paths: /dev/disk/by-label
     patterns: ['data*']
     file_type: any
-  register: data_disk_labels
+  register: disks_labels
 
-- name: create mount points for data disks
-  file:
+- name: Create mount points for data disks
+  ansible.builtin.file:
     path: "/mnt/{{ item.path | basename }}"
     owner: root
     group: root
     mode: "0755"
     state: directory
-  with_items: "{{ data_disk_labels.files }}"
+  with_items: "{{ disks_labels.files }}"
 
-- name: mount data disks
-  mount:
+- name: Mount data disks
+  ansible.posix.mount:
     src: "{{ item.path }}"
     path: "/mnt/{{ item.path | basename }}"
     state: mounted
     fstype: ext4
-  with_items: "{{ data_disk_labels.files }}"
+  with_items: "{{ disks_labels.files }}"
 
-- name: create users directory in data disks
-  file:
+- name: Create users directory in data disks
+  ansible.builtin.file:
     path: "/mnt/{{ item.path | basename }}/users"
     owner: root
     group: root
     mode: "0755"
     state: directory
-  with_items: "{{ data_disk_labels.files }}"
+  with_items: "{{ disks_labels.files }}"
 
-- name: create scratch directory in data disks
-  file:
+- name: Create scratch directory in data disks
+  ansible.builtin.file:
     path: "/mnt/{{ item.path | basename }}/scratch"
     owner: root
     group: root
     mode: "0755"
     state: directory
-  with_items: "{{ data_disk_labels.files }}"
+  with_items: "{{ disks_labels.files }}"
 
-- name: create symlinks for data disks
-  file:
+- name: Create symlinks for data disks
+  ansible.builtin.file:
     src: "/mnt/{{ item.path | basename }}/users"
     dest: "/{{ item.path | basename }}"
     owner: root
     group: root
     state: link
-    force: yes
-  with_items: "{{ data_disk_labels.files }}"
+    force: true
+  with_items: "{{ disks_labels.files }}"
 
-- name: find existing backup directory
-  find:
+- name: Find existing backup directory
+  ansible.builtin.find:
     paths: ['/mnt/data1', '/mnt/data2', '/mnt/data3', '/mnt/data4']
     patterns: ['backup']
     file_type: directory
-  register: backup_dir
+  register: disks_backup_dir
 
-- name: create backup directory
-  file:
-    path: "/mnt/{{ data_disk_labels.files[0].path | basename }}/backup"
+- name: Create backup directory
+  ansible.builtin.file:
+    path: "/mnt/{{ disks_labels.files[0].path | basename }}/backup"
     owner: root
     group: root
     mode: "0755"
     state: directory
   when:
-    - backup_dir.files | length == 0
-    - data_disk_labels.files | length > 0
+    - disks_backup_dir.files | length == 0
+    - disks_labels.files | length > 0
 
-- name: symlink newly-created backup directory
-  file:
-    src: "/mnt/{{ data_disk_labels.files[0].path | basename }}/backup"
+- name: Create symlink to backup directory
+  ansible.builtin.file:
+    src: "/mnt/{{ disks_labels.files[0].path | basename }}/backup"
     dest: "/backup"
     owner: root
     group: root
     state: link
-    force: yes
+    force: true
   when:
-    - backup_dir.files | length == 0
-    - data_disk_labels.files | length > 0
+    - disks_backup_dir.files | length == 0
+    - disks_labels.files | length > 0
 
-- name: symlink backup directory
-  file:
-    src: "{{ backup_dir.files[0].path }}"
+- name: Create symlink to backup directory
+  ansible.builtin.file:
+    src: "{{ disks_backup_dir.files[0].path }}"
     dest: "/backup"
+    owner: root
+    group: root
     state: link
-    force: yes
-  when: backup_dir.files | length > 0
+    force: true
+  when: disks_backup_dir.files | length > 0
 
-- name: register backup directory
-  find:
+- name: Register backup directory
+  ansible.builtin.find:
     paths: ['/mnt/data1', '/mnt/data2', '/mnt/data3', '/mnt/data4']
     patterns: ['backup']
     file_type: directory
-  register: backup_dir
+  register: disks_backup_dir
 
-- name: symlink scratch directory
-  file:
-    src: "{{ backup_dir.files[0].path }}/../scratch"
+- name: Create symlink to scratch directory
+  ansible.builtin.file:
+    src: "{{ disks_backup_dir.files[0].path }}/../scratch"
     dest: "/scratch"
+    owner: root
+    group: root
     state: link
-    force: yes
-  when: backup_dir.files | length > 0
+    force: true
+  when: disks_backup_dir.files | length > 0

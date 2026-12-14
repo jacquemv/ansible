@@ -1,13 +1,14 @@
-
-- name: install arp-scan
-  dnf:
+- name: Install arp-scan
+  ansible.builtin.dnf:
     name:
       - arp-scan
-    state: latest
+    state: present
 
 # file names in cron.daily must not contain a dot (.)
-- name: install script in cron.daily
-  template:
+- name: Install scan_ip script in cron.daily
+  ansible.builtin.template:
     src: scan_ip.py
     dest: /etc/cron.daily/scanip
+    owner: root
+    grup: root
     mode: "0744"

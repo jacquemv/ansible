@@ -1,12 +1,11 @@
-
-- name: install rclone
-  dnf:
+- name: Install rclone
+  ansible.builtin.dnf:
     name:
       - rclone
-    state: latest
+    state: present
 
-- name: create home backup directory
-  file:
+- name: Create home backup directory
+  ansible.builtin.file:
     path: /backup/home
     owner: root
     group: root
@@ -14,8 +13,10 @@
     state: directory
 
 # file names in cron.daily must not contain a dot (.)
-- name: install backup script in cron.daily
-  template:
+- name: Install backup script in cron.daily
+  ansible.builtin.template:
     src: backup-home.sh
     dest: /etc/cron.daily/backup-home
+    owner: root
+    group: root
     mode: "0755"

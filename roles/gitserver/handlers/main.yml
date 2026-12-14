@@ -1,5 +1,4 @@
-
-- name: reload git-daemon
+- name: Reload git-daemon
   ansible.builtin.systemd:
     name: git-daemon
     state: reloaded

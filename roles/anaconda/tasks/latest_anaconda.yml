@@ -9,7 +9,7 @@
 - name: Check if anaconda is already installed
   ansible.builtin.stat:
     path: "{{ anaconda_prefix }}"
-  register: installed_anaconda
+  register: anaconda_installed
 
 - name: Download listing of anaconda versions
   ansible.builtin.get_url:
@@ -18,19 +18,19 @@
     owner: root
     group: root
     mode: "0644"
-  register: anaconda_download_anaconda
-  until: anaconda_download_anaconda is succeeded
+  register: anaconda_download
+  until: anaconda_download is succeeded
   retries: 3
 
 - name: Find latest anaconda version
   ansible.builtin.shell:
     cmd: "set -o pipefail && grep Anaconda3-20.*Linux-x86_64 {{ anaconda_archive_path }} | sort | tail -1 | cut -d- -f2,3"
-  register: getanaconda
-  changed_when: not installed_anaconda.stat.exists
+  register: anaconda_version
+  changed_when: not anaconda_installed.stat.exists
 
 - name: Show anaconda version
   ansible.builtin.debug:
-    msg: "{{ getanaconda.stdout }}"
+    msg: "{{ anaconda_version.stdout }}"
 
 - name: Download anaconda
   ansible.builtin.get_url:
@@ -39,8 +39,8 @@
     owner: root
     group: root
     mode: "0644"
-  register: anaconda_download_anaconda
-  until: anaconda_download_anaconda is succeeded
+  register: anaconda_download
+  until: anaconda_download is succeeded
   retries: 3
 
 - name: Install anaconda
