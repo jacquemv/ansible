@@ -1,0 +1,8 @@
+- name: Install latex packages
+  ansible.builtin.dnf:
+    name:
+      - texlive
+      - texlive-lastpage
+      - texlive-ulem
+      - texmaker
+    state: present
