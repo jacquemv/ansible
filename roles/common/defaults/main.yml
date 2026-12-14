@@ -26,4 +26,4 @@ common_dnf_automatic_email_host: localhost
 
 # [base]
 # this dict can be used to override arbitrary settings from dnf.conf
-common_dnf_automatic_base_overrides: "{}"
+common_dnf_automatic_base_overrides: {}
