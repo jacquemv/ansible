@@ -1,4 +1,3 @@
-
 # To find the name of dconf keys:
 #
 # 1) run `dconf watch /`
@@ -6,35 +5,31 @@
 # 3) make changes in the GUI
 # 4) watch the changes reported by dconf
 
-
 # Windows
 - name: Add window buttons
-  dconf:
+  community.general.dconf:
     key: /org/gnome/desktop/wm/preferences/button-layout
     value: "'appmenu:minimize,maximize,close'"
 
 # Mouse
 - name: Enable middle click paste
-  dconf:
+  community.general.dconf:
     key: /org/gnome/desktop/interface/gtk-enable-primary-paste
     value: "true"
 
 # Configure extensions
 - name: Enable shell extensions
-  dconf:
+  community.general.dconf:
     key: /org/gnome/shell/enabled-extensions
     value: "['launch-new-instance@gnome-shell-extensions.gcampax.github.com', 'window-list@gnome-shell-extensions.gcampax.github.com']"
 
 # Workspaces
 - name: Static workspaces
-  dconf:
+  community.general.dconf:
     key: /org/gnome/mutter/dynamic-workspaces
     value: "false"
-    
+
 - name: Set number of workspaces
-  dconf:
+  community.general.dconf:
     key: /org/gnome/desktop/wm/preferences/num-workspaces
     value: "4"
-
-
-

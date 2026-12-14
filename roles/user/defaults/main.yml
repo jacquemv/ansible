@@ -1,5 +1,4 @@
-# directory for gnome shell extensions
-path_extensions: "/home/{{ user_login }}/.local/share/gnome-shell/extensions"
-
-# gnome extension website
-gnome_url: https://extensions.gnome.org/download-extension
+# user info
+user_name: "Vincent Jacquemet"
+user_login: jacquem
+user_email: "vincent.jacquemet@umontreal.ca"

@@ -1,0 +1,32 @@
+- name: Find data directories
+  ansible.builtin.find:
+    paths: "/"
+    patterns: "data*"
+    file_type: "any"
+  register: user_data_dirs
+
+- name: Create user data directory in data disks
+  ansible.builtin.file:
+    path: "{{ item.path }}/{{ user_login }}"
+    owner: "{{ user_login }}"
+    group: "{{ user_login }}"
+    mode: "0755"
+    state: directory
+  with_items: "{{ user_data_dirs.files }}"
+
+- name: Find scratch directory
+  ansible.builtin.find:
+    paths: "/"
+    patterns: "scratch"
+    file_type: "any"
+  register: user_scratch_dir
+
+# doesn't create if /scratch doesn't exist
+- name: Create user scratch directory
+  ansible.builtin.file:
+    path: "/scratch/{{ user_login }}"
+    owner: "{{ user_login }}"
+    group: "{{ user_login }}"
+    mode: "0755"
+    state: directory
+  with_items: "{{ user_scratch_dir.files }}"

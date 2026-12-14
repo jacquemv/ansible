@@ -1,20 +1,29 @@
-
-- name: create directories
-  file:
+- name: Create home sub-directories
+  ansible.builtin.file:
     path: "/home/{{ user_login }}/{{ item }}"
+    owner: "{{ user_login }}"
+    group: "{{ user_login }}"
+    mode: "0755"
     state: directory
   with_items:
     - bin
     - python
+    - heart
     - projects
 
-- name: remove local user-dirs
-  file:
+- name: Check if default directories are already changed
+  ansible.builtin.stat:
+    path: "/home/{{ user_login }}/Documents"
+  register: user_original_directories
+
+- name: Remove local user-dirs
+  ansible.builtin.file:
     path: /home/{{ user_login }}/.config/user-dirs.dirs
     state: absent
+  when: user_original_directories.stat.exists
 
-- name: remove default directories
-  file:
+- name: Remove default directories
+  ansible.builtin.file:
     path: "/home/{{ user_login }}/{{ item }}"
     state: absent
   with_items:
@@ -26,17 +35,20 @@
     - Videos
     - Desktop
     - Pictures
-    - Templates 
+    - Templates
 
-- name: update user-dirs
-  command: xdg-user-dirs-update
-      
-- name: update file browser bookmarks
-  copy:
+- name: Update user-dirs
+  ansible.builtin.command: xdg-user-dirs-update
+  changed_when: user_original_directories.stat.exists
+
+- name: Update file browser bookmarks
+  ansible.builtin.copy:
     dest: "/home/{{ user_login }}/.config/gtk-3.0/bookmarks"
+    owner: "{{ user_login }}"
+    group: "{{ user_login }}"
+    mode: "0644"
     content: |
       file:///home/jacquem/projects Projects
       file:///home/jacquem/python Python
       file:///home/jacquem/documents Documents
       file:///home/jacquem/documents/downloads Downloads
-
