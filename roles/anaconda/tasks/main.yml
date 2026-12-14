@@ -1,0 +1,8 @@
+- name: Install latest anaconda version
+  ansible.builtin.include_tasks: latest_anaconda.yml
+
+- name: Fix libstdc++ version in anaconda
+  ansible.builtin.include_tasks: fix_libstdc.yml
+
+- name: Install python packages
+  ansible.builtin.include_tasks: python_packages.yml

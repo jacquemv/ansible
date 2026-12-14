@@ -1,0 +1,30 @@
+# Make sure that the same standard libraries are used
+# This is equivalent to:
+#   rm /opt/anaconda/lib/libstdc++.so
+#   rm /opt/anaconda/lib/libstdc++.so.6
+#   ln -s /usr/lib64/libstdc++.so.6 /opt/anaconda/lib/libstdc++.so.6
+#   ln -s /opt/anaconda/lib/libstdc++.so.6 /opt/anaconda/lib/libstdc++.so
+
+# - name: Delete /opt/anaconda/lib/libstdc++.so
+#   ansible.builtin.file:
+#     path: "{{ anaconda_prefix }}/lib/libstdc++.so"
+#     state: absent
+
+- name: Replace /opt/anaconda/lib/libstdc++.so
+  ansible.builtin.file:
+    path: "{{ anaconda_prefix }}/lib/libstdc++.so"
+    src: /usr/lib64/libstdc++.so.6
+    force: true
+    state: link
+
+# - name: Delete /opt/anaconda/lib/libstdc++.so.6
+#   ansible.builtin.file:
+#     path: "{{ anaconda_prefix }}/lib/libstdc++.so.6"
+#     state: absent
+
+- name: Replace /opt/anaconda/lib/libstdc++.so.6
+  ansible.builtin.file:
+    path: "{{ anaconda_prefix }}/lib/libstdc++.so.6"
+    src: /usr/lib64/libstdc++.so.6
+    force: true
+    state: link

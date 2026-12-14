@@ -1,0 +1,10 @@
+- name: Install python packages
+  ansible.builtin.pip:
+    name:
+      - snakeviz
+      - pyopengl
+      - arviz
+      - Cython
+      - build
+      - twine
+    executable: "{{ anaconda_prefix }}/bin/pip"

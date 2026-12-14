@@ -1,0 +1,57 @@
+- name: Create download directory
+  ansible.builtin.file:
+    path: "{{ anaconda_download_dir }}"
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
+
+- name: Check if anaconda is already installed
+  ansible.builtin.stat:
+    path: "{{ anaconda_prefix }}"
+  register: installed_anaconda
+
+- name: Download listing of anaconda versions
+  ansible.builtin.get_url:
+    url: "{{ anaconda_archive_url }}"
+    dest: "{{ anaconda_archive_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  register: anaconda_download_anaconda
+  until: anaconda_download_anaconda is succeeded
+  retries: 3
+
+- name: Find latest anaconda version
+  ansible.builtin.shell:
+    cmd: "set -o pipefail && grep Anaconda3-20.*Linux-x86_64 {{ anaconda_archive_path }} | sort | tail -1 | cut -d- -f2,3"
+  register: getanaconda
+  changed_when: not installed_anaconda.stat.exists
+
+- name: Show anaconda version
+  ansible.builtin.debug:
+    msg: "{{ getanaconda.stdout }}"
+
+- name: Download anaconda
+  ansible.builtin.get_url:
+    url: "{{ anaconda_script_url }}"
+    dest: "{{ anaconda_script_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  register: anaconda_download_anaconda
+  until: anaconda_download_anaconda is succeeded
+  retries: 3
+
+- name: Install anaconda
+  ansible.builtin.command: bash {{ anaconda_script_path }} -b -p {{ anaconda_prefix }}
+  args:
+    creates: "{{ anaconda_prefix }}"
+
+# with this change, 'sudo pip' refers to anaconda pip and not /usr/bin/pip
+- name: Update sudo secure_path
+  ansible.builtin.lineinfile:
+    path: /etc/sudoers
+    regexp: '^Defaults.*secure_path ='
+    line: "Defaults    secure_path = {{ anaconda_prefix }}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    validate: 'visudo -cf %s'
