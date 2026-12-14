@@ -1,0 +1,38 @@
+- name: Create download directory
+  ansible.builtin.file:
+    path: "{{ zotero_download_dir }}"
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
+
+- name: Download zotero
+  ansible.builtin.get_url:
+    url: "{{ zotero_url }}"
+    dest: "{{ zotero_download_dir }}/Zotero.tar.xz"
+    owner: root
+    group: root
+    mode: "0644"
+  register: zotero_download
+  until: zotero_download is succeeded
+  retries: 3
+
+- name: Create zotero directory
+  ansible.builtin.file:
+    path: "{{ zotero_prefix }}"
+    owner: root
+    group: root
+    mode: "0755"
+    state: directory
+
+- name: Unarchive zotero
+  ansible.builtin.unarchive:
+    src: "/opt/downloads/Zotero.tar.xz"
+    dest: "/opt/zotero"
+    creates: "/opt/zotero/Zotero_linux-x86_64"
+
+- name: Create symlink to zotero
+  ansible.builtin.file:
+    src: "{{ zotero_prefix }}/Zotero_linux-x86_64/zotero"
+    dest: /usr/bin/zotero
+    state: link

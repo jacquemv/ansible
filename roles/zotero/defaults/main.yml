@@ -1,0 +1,8 @@
+# where to save the (large) download file
+zotero_download_dir: /opt/downloads
+
+# where to install zotero
+zotero_prefix: /opt/zotero
+
+# URL to download
+zotero_url: "https://www.zotero.org/download/client/dl?channel=release&platform=linux-x86_64"
