@@ -1,28 +1,37 @@
 ---
-- hosts: local
+- name: Add local user
+  hosts: local
   become: true
-  
+
   vars_prompt:
+
     - name: "user_login"
       prompt: "user login name"
-      private: no
+      private: false
+
     - name: "user_name"
       prompt: "user full name"
-      private: no
+      private: false
+
     - name: "user_email"
       prompt: "email address"
-      private: no
-    - name: "user_passwd"
-      prompt: "password"
-      private: no
-  
+      private: false
+
   tasks:
-    - name: create user
-      user:
+
+    - name: Create user
+      ansible.builtin.user:
         name: "{{ user_login }}"
         comment: "{{ user_name }}"
-        password: "{{ user_passwd }}"
-    
-    - include_role:
-        name: user
 
+    - name: Create a temporary ansible directory
+      ansible.builtin.file:
+        path: "/home/{{ user_login }}/.ansible/tmp"
+        owner: "{{ user_login }}"
+        group: "{{ user_login }}"
+        mode: "0755"
+        state: directory
+
+    - name: Configure user environment
+      ansible.builtin.include_role:
+        name: user

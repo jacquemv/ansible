@@ -1,16 +1,18 @@
 ---
-- hosts: local
+- name: Remove local user
+  hosts: local
   become: true
-  
+
   vars_prompt:
+
     - name: "user_login"
       prompt: "user login name"
-      private: no
-  
+      private: false
+
   tasks:
-    - name: delete user
-      user:
+
+    - name: Remove user
+      ansible.builtin.user:
         name: "{{ user_login }}"
         state: absent
-        remove: yes
-
+        remove: true
