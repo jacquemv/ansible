@@ -4,6 +4,8 @@
 if [[ $# < 1 ]]; then
     echo "usage: sudo ./install <playbook>"
     echo "       sudo ./install --role <role1> [<role2>...]"
+    echo "       sudo ./install --adduser"
+    echo "       sudo ./install --removeuser"
     echo ""
     echo "description:"
     echo "    local installation and configuration"
@@ -32,6 +34,18 @@ if [[ ${1:0:6} == "--role" ]]; then # if starts with --role
     echo -e "$play" > .play.yml
     ansible-playbook .play.yml
     rm -f .play.yml
+    exit 0
+fi
+
+# add user
+if [[ $1 == "--adduser" ]]; then
+    ansible-playbook playbooks/adduser.yml
+    exit 0
+fi
+
+# remove user
+if [[ $1 == "--removeuser" ]]; then
+    ansible-playbook playbooks/removeuser.yml
     exit 0
 fi
 
