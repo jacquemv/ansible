@@ -10,5 +10,5 @@
     src: scan_ip.py
     dest: /etc/cron.daily/scanip
     owner: root
-    grup: root
+    group: root
     mode: "0744"
