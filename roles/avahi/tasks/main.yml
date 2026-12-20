@@ -1,0 +1,86 @@
+- name: Install Avahi, nss-mdns, and diagnostic tools
+  ansible.builtin.dnf:
+    name: "{{ avahi_packages }}"
+    state: present
+
+- name: Ensure that /etc/systemd/resolved.conf exists
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf
+    owner: root
+    group: root
+    mode: "0644"
+    force: false
+    content: |
+      [Resolve]
+      MulticastDNS=no
+
+- name: Ensure systemd-resolved does not conflict with Avahi on UDP 5353
+  ansible.builtin.lineinfile:
+    path: /etc/systemd/resolved.conf
+    regexp: '^#?MulticastDNS='
+    line: 'MulticastDNS=no'
+    state: present
+  when: avahi_disable_systemd_resolved_mdns | bool
+  notify: Restart systemd-resolved
+
+- name: Ensure mdns4_minimal is configured in /etc/nsswitch.conf
+  ansible.builtin.replace:
+    path: /etc/nsswitch.conf
+    regexp: '^(hosts:\s+(?:(?!mdns4_minimal).)*?)(dns.*)$'
+    replace: '\1mdns4_minimal [NOTFOUND=return] \2'
+
+- name: Configure allow-interfaces in avahi-daemon.conf
+  ansible.builtin.lineinfile:
+    path: /etc/avahi/avahi-daemon.conf
+    regexp: '^#?allow-interfaces='
+    line: "allow-interfaces={{ avahi_allow_interfaces | join(',') }}"
+    insertafter: '^\[server\]'
+  when: avahi_allow_interfaces | length > 0
+  notify: Restart avahi-daemon
+
+- name: Remove allow-interfaces restriction when list is empty
+  ansible.builtin.lineinfile:
+    path: /etc/avahi/avahi-daemon.conf
+    regexp: '^allow-interfaces='
+    state: absent
+  when: avahi_allow_interfaces | length == 0
+  notify: Restart avahi-daemon
+
+- name: Configure reflector setting in avahi-daemon.conf
+  ansible.builtin.lineinfile:
+    path: /etc/avahi/avahi-daemon.conf
+    regexp: '^#?enable-reflector='
+    line: "enable-reflector={{ 'yes' if avahi_enable_reflector else 'no' }}"
+    insertafter: '^\[reflector\]'
+  notify: Restart avahi-daemon
+
+- name: Ensure firewalld is running
+  ansible.builtin.systemd:
+    name: firewalld
+    state: started
+    enabled: true
+  when: avahi_manage_firewall | bool
+
+- name: Allow mDNS (UDP 5353) through firewalld
+  ansible.posix.firewalld:
+    service: mdns
+    permanent: true
+    immediate: true
+    state: enabled
+  when: avahi_manage_firewall | bool
+
+- name: Deploy Avahi XML service definitions
+  ansible.builtin.template:
+    src: service.xml.j2
+    dest: "/etc/avahi/services/{{ item.name }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ avahi_services }}"
+  notify: Restart avahi-daemon
+
+- name: Enable and start avahi-daemon
+  ansible.builtin.systemd:
+    name: avahi-daemon
+    state: started
+    enabled: true

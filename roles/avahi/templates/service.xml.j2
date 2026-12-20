@@ -1,0 +1,14 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">{{ item.display_name }}</name>
+  <service>
+    <type>{{ item.type }}</type>
+    <port>{{ item.port }}</port>
+{% if item.txt_records is defined %}
+{% for record in item.txt_records %}
+    <txt-record>{{ record }}</txt-record>
+{% endfor %}
+{% endif %}
+  </service>
+</service-group>

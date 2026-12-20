@@ -1,0 +1,23 @@
+avahi_packages:
+  - avahi
+  - nss-mdns
+  - avahi-tools
+
+# Restrict Avahi to specific interfaces (e.g., ['eth0', 'enp1s0']). Leave empty for all.
+avahi_allow_interfaces: []
+
+# Enable mDNS packet reflection across subnets (only enable on routers/gateways)
+avahi_enable_reflector: false
+
+# Manage firewalld rules automatically
+avahi_manage_firewall: true
+
+# Disable MulticastDNS in systemd-resolved to avoid UDP 5353 conflicts on Fedora
+avahi_disable_systemd_resolved_mdns: true
+
+# List of services to advertise via /etc/avahi/services/*.service
+avahi_services:
+  - name: ssh
+    display_name: "%h SSH"
+    type: "_ssh._tcp"
+    port: 22
