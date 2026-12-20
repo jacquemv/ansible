@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+function print_help() {
+    echo "usage: sudo ./manage --scan-ip"
+    echo ""
+    echo "description:"
+    echo "    manage local network"
+}
+
+
+# ensure that there is at least one argument
+if [[ $# < 1 ]]; then
+    print_help
+    exit 0
+fi
+
+# ensure that the script is run as root
+if [ "$EUID" -ne 0 ]; then
+    raise_error "use sudo to run the script"
+fi
+
+
+# dispatch
+case $1 in
+    --scan-ip)
+        which arp-scan > /dev/null || dnf install -y arp-scan
+        arp-scan -lx
+        ;;
+    *)
+        print_help
+        ;;
+esac
