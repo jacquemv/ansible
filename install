@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 
-# display help
-if [[ $# < 1 ]]; then
+function print_help() {
     echo "usage: sudo ./install <playbook>"
     echo "       sudo ./install --role <role1> [<role2>...]"
+    echo "       sudo ./install --hostname <hostname>"
     echo "       sudo ./install --adduser"
     echo "       sudo ./install --removeuser"
+    echo "       sudo ./install --upgrade <package>"
     echo ""
     echo "description:"
     echo "    local installation and configuration"
@@ -15,45 +16,91 @@ if [[ $# < 1 ]]; then
     echo "                (files ./playbooks/*.yml)"
     echo "    role        common, anaconda, vscode,..."
     echo "                (subdirectories ./roles/*)"
-    exit 0
-fi
+    echo "    hostname    name of the machine"
+    echo "    package     anaconda,..."
+}
 
-# ensure that the script is run as root
-if [ "$EUID" -ne 0 ]
-    then echo "error: use sudo to run the script"
-    exit 1
-fi
+function raise_error() {
+    echo "error: $1"
+    echo ""
+    print_help
+    exit 1 
+}
 
-# install roles
-if [[ ${1:0:6} == "--role" ]]; then # if starts with --role
+function run_playbook() {
+    local playbook_file="playbooks/$1.yml"
+    if ! [ -f $playbook_file ]; then
+        raise_error "$playbook_file does not exist."
+    fi
+    ansible-playbook $playbook_file
+}
+
+function run_roles() {
     shift
-    play="---\n- hosts: local\n  roles:\n"
+    local play="---\n- hosts: local\n  roles:\n"
     for role in "$@"; do
         play+="  - $role\n"
     done
     echo -e "$play" > .play.yml
     ansible-playbook .play.yml
     rm -f .play.yml
+}
+
+function set_host_name() {
+    if [ -z "$1" ]; then
+        raise_error "missing host name"
+    fi
+    hostname $1
+}
+
+function upgrade_package() {
+    if [ -z "$1" ]; then
+        raise_error "missing package name"
+    fi
+    case $1 in
+        anaconda)
+            rm -f /opt/downloads/[Aa]naconda*
+            rm -rf /opt/anaconda
+            run_roles $0 anaconda
+            ;;
+        *)
+            raise_error "unknown package $1"
+            ;;
+    esac
+}
+
+
+# ensure that there is at least one argument
+if [[ $# < 1 ]]; then
+    print_help
     exit 0
 fi
 
-# add user
-if [[ $1 == "--adduser" ]]; then
-    ansible-playbook playbooks/adduser.yml
-    exit 0
+# ensure that the script is run as root
+if [ "$EUID" -ne 0 ]; then
+    raise_error "use sudo to run the script"
 fi
 
-# remove user
-if [[ $1 == "--removeuser" ]]; then
-    ansible-playbook playbooks/removeuser.yml
-    exit 0
-fi
-
-# install ansible
-dnf install ansible ansible-lint -y
-
-# update fedora
-sudo dnf update -y
-
-# run playbook
-ansible-playbook playbooks/$1.yml
+# dispatch
+case $1 in
+    --role|--roles)
+        run_roles $@
+        ;;
+    --adduser|--removeuser)
+        run_playbook ${1:2}
+        ;;
+    --hostname)
+        set_host_name $2
+        ;;
+    --upgrade)
+        upgrade_package $2
+        ;;
+    --*)
+        raise_error "invalid option $1"
+        ;;
+    *)
+        dnf install ansible ansible-lint -y
+        dnf update -y
+        run_playbook $1
+        ;;
+esac
