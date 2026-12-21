@@ -9,10 +9,6 @@
       ansible.builtin.include_role:
         name: common
 
-    - name: Install chrome
-      ansible.builtin.include_role:
-        name: chrome
-
     # this assumes that an account 'jacquem' has been created
     - name: Configure user environment
       ansible.builtin.include_role:

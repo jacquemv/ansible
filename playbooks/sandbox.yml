@@ -7,6 +7,10 @@
   become: true
   tasks:
 
+    - name: Install chrome
+      ansible.builtin.include_role:
+        name: chrome
+
     - name: Install packages
       ansible.builtin.dnf:
         name:
