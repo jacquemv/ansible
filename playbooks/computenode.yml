@@ -1,0 +1,16 @@
+---
+- name: Install minimal configuration
+  import_playbook: minimal.yml
+
+- name: Install compute node
+  hosts: local
+  become: true
+  tasks:
+
+    - name: Install C++
+      ansible.builtin.include_role:
+        name: cpp
+
+    - name: Install python/anaconda
+      ansible.builtin.include_role:
+        name: anaconda
