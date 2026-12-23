@@ -1,0 +1,28 @@
+- name: Ensure chrony package is installed
+  ansible.builtin.dnf:
+    name: chrony
+    state: present
+
+- name: Set system timezone
+  community.general.timezone:
+    name: "{{ ntpclient_timezone }}"
+
+- name: Deploy chrony.conf from template
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart chronyd
+
+- name: Ensure chronyd service is enabled and running
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true
+
+- name: Enable NTP synchronization via timedatectl
+  ansible.builtin.command:
+    cmd: timedatectl set-ntp true
+  changed_when: false
