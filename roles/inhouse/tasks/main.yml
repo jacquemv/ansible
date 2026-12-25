@@ -1,0 +1,52 @@
+- name: Create heart directory
+  ansible.builtin.file:
+    path: "{{ inhouse_repository | dirname }}"
+    owner: "{{ inhouse_login }}"
+    group: "{{ inhouse_login }}"
+    mode: "0755"
+    state: directory
+
+- name: Create local git repository
+  ansible.builtin.file:
+    path: "{{ inhouse_repository }}"
+    owner: "{{ inhouse_login }}"
+    group: "{{ inhouse_login }}"
+    mode: "0755"
+    state: directory
+
+- name: Download the in-house software manager
+  ansible.builtin.git:
+    repo: "git://{{ inhouse_gitserver }}/mtlmanage.git"
+    dest: "{{ inhouse_repository }}/mtlmanage"
+    clone: true
+  become: true
+  become_user: "{{ inhouse_login }}"
+
+- name: Create a symlink to the in-house software directory
+  ansible.builtin.file:
+    path: "/home/{{ inhouse_login }}/python/mtlmanage"
+    src: "{{ inhouse_repository }}/mtlmanage"
+    owner: "{{ inhouse_login }}"
+    group: "{{ inhouse_login }}"
+    state: link
+  become: true
+  become_user: "{{ inhouse_login }}"
+
+- name: Create a symlink to the in-house software CLI
+  ansible.builtin.file:
+    path: "/home/{{ inhouse_login }}/bin/mtl"
+    src: "{{ inhouse_cli }}"
+    owner: "{{ inhouse_login }}"
+    group: "{{ inhouse_login }}"
+    state: link
+  become: true
+  become_user: "{{ inhouse_login }}"
+  
+- name: Install in-house software
+  ansible.builtin.shell:
+    cmd: "PYTHONPATH={{ inhouse_python_path }} {{ inhouse_cli }} install code"
+  register: inhouse_install_result
+  changed_when: '"CHANGED" in inhouse_install_result.stdout|default("")'
+  failed_when: '"FAILED" in inhouse_install_result.stdout|default("")'
+  become: true
+  become_user: "{{ inhouse_login }}"

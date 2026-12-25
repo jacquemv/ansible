@@ -1,0 +1,5 @@
+inhouse_login: jacquem
+inhouse_repository: "/home/{{ inhouse_login }}/heart/code"
+inhouse_gitserver: 192.168.50.150
+inhouse_python_path: "/home/{{ inhouse_login }}/python"
+inhouse_cli: "{{ inhouse_python_path }}/mtlmanage//mtlmanage_cli.py"
