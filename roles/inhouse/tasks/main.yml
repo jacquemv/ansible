@@ -19,6 +19,7 @@
     repo: "git://{{ inhouse_gitserver }}/mtlmanage.git"
     dest: "{{ inhouse_repository }}/mtlmanage"
     clone: true
+    version: main
   become: true
   become_user: "{{ inhouse_login }}"
 
@@ -41,12 +42,32 @@
     state: link
   become: true
   become_user: "{{ inhouse_login }}"
-  
-- name: Install in-house software
-  ansible.builtin.shell:
-    cmd: "PYTHONPATH={{ inhouse_python_path }} {{ inhouse_cli }} install code"
+
+- name: Download and compile in-house software
+  ansible.builtin.command:
+    cmd: "{{ inhouse_cli }} install code"
+  environment:
+    PYTHONPATH: "{{ inhouse_python_path }}"
   register: inhouse_install_result
   changed_when: '"CHANGED" in inhouse_install_result.stdout|default("")'
   failed_when: '"FAILED" in inhouse_install_result.stdout|default("")'
+  become: true
+  become_user: "{{ inhouse_login }}"
+
+- name: Create local geometry directory
+  ansible.builtin.file:
+    path: "{{ inhouse_geometry }}"
+    owner: "{{ inhouse_login }}"
+    group: "{{ inhouse_login }}"
+    mode: "0755"
+    state: directory
+
+- name: Download geometrical data
+  ansible.posix.synchronize:
+    src: "rsync://{{ inhouse_rsyncserver }}/heart/geometry"
+    dest: "{{ inhouse_geometry | dirname }}"
+    archive: true
+    delete: true
+    copy_links: true
   become: true
   become_user: "{{ inhouse_login }}"
