@@ -1,0 +1,7 @@
+- name: Set system console and X11/GDM keyboard layout
+  ansible.builtin.command:
+    cmd: >
+      localectl set-x11-keymap {{ common_keyboard_keymap }} pc105 {{ common_keyboard_variant }}
+  register: common_localectl_out
+  changed_when: true
+  

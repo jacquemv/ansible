@@ -14,6 +14,9 @@
 - name: Configure gnome defaults
   ansible.builtin.include_tasks: gnome.yml
 
+- name: Configure keyboard layout
+  ansible.builtin.include_tasks: keyboard.yml
+
 - name: Configure home directory defaults
   ansible.builtin.include_tasks: homedir.yml
 

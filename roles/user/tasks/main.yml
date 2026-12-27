@@ -13,5 +13,8 @@
     - name: Run gnome config
       ansible.builtin.include_tasks: gnome.yml
 
+    - name: Run gnome config
+      ansible.builtin.include_tasks: keyboard.yml
+
     - name: Run data directories
       ansible.builtin.include_tasks: datadirs.yml

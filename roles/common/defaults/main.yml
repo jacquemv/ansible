@@ -1,3 +1,7 @@
+
+common_keyboard_keymap: "ca"
+common_keyboard_variant: "fr-legacy"
+
 # the preferences of dnf-automatic are documented at
 # https://dnf.readthedocs.org/en/latest/automatic.html
 
