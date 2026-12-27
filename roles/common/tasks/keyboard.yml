@@ -1,7 +1,15 @@
+- name: Check current system keyboard configuration
+  ansible.builtin.command:
+    cmd: localectl status
+  register: common_localectl
+  changed_when: false
+
 - name: Set system console and X11/GDM keyboard layout
   ansible.builtin.command:
     cmd: >
-      localectl set-x11-keymap {{ common_keyboard_keymap }} pc105 {{ common_keyboard_variant }}
-  register: common_localectl_out
+      localectl set-x11-keymap {{ common_keymap }} {{ common_x11_model }} {{ common_x11_variant }}
+  when: >
+    ('X11 Layout: ' + common_keymap) not in common_localectl.stdout or
+    (common_x11_variant != '' and ('X11 Variant: ' + common_x11_variant) not in common_localectl.stdout) or
+    (common_x11_variant == '' and 'X11 Variant:' in common_localectl.stdout)
   changed_when: true
-  

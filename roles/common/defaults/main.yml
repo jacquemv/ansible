@@ -1,33 +1,3 @@
-
-common_keyboard_keymap: "ca"
-common_keyboard_variant: "fr-legacy"
-
-# the preferences of dnf-automatic are documented at
-# https://dnf.readthedocs.org/en/latest/automatic.html
-
-# [commands]
-common_dnf_automatic_apply_updates: true
-common_dnf_automatic_download_updates: true
-common_dnf_automatic_upgrade_type: default # or security
-common_dnf_automatic_random_sleep: 300
-
-# [emitters]
-common_dnf_automatic_emit_via: stdio
-common_dnf_automatic_system_name: '{{ ansible_facts["nodename"] }}'
-
-# [command]
-common_dnf_automatic_command_format: cat
-common_dnf_automatic_stdin_format: "{body}"
-
-# [command_email]
-common_dnf_automatic_email_command_format: "mail -s {subject} -r {email_from} {email_to}"
-common_dnf_automatic_email_stdin_format: "{body}"
-
-# [email]
-common_dnf_automatic_email_from: root
-common_dnf_automatic_email_to: root
-common_dnf_automatic_email_host: localhost
-
-# [base]
-# this dict can be used to override arbitrary settings from dnf.conf
-common_dnf_automatic_base_overrides: {}
+common_keymap: "ca"
+common_x11_mode: "pc105"
+common_x11_variant: "fr"

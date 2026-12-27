@@ -1,8 +1,3 @@
-# - name: Ensure python3-psutil is installed (required by Ansible dconf module)
-#   ansible.builtin.dnf:
-#     name: python3-psutil
-#     state: present
-
 - name: Configure GNOME desktop keyboard input sources for user
   community.general.dconf:
     key: "/org/gnome/desktop/input-sources/sources"
