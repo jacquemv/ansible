@@ -1,3 +1,3 @@
 common_keymap: "ca"
-common_x11_mode: "pc105"
+common_x11_model: "pc105"
 common_x11_variant: "fr"
