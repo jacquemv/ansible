@@ -47,7 +47,7 @@
     create: true
   when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
-- name: Enable the GNOME3 login number of failures
+- name: Enable the GNOME login number of failures
   community.general.ini_file:
     dest: /etc/dconf/db/gdm.d/00-security-settings
     section: org/gnome/login-screen
@@ -59,7 +59,7 @@
     create: true
   when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
-- name: Prevent user modification of GNOME3 login number of failures
+- name: Prevent user modification of GNOME login number of failures
   ansible.builtin.lineinfile:
     path: /etc/dconf/db/gdm.d/locks/00-security-settings-lock
     regexp: ^/org/gnome/login-screen/allowed-failures
@@ -83,7 +83,7 @@
     create: true
   when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
-- name: Enable GNOME3 screensaver idle activation
+- name: Enable GNOME screensaver idle activation
   community.general.ini_file:
     dest: /etc/dconf/db/local.d/00-security-settings
     section: org/gnome/desktop/screensaver
@@ -95,7 +95,7 @@
     create: true
   when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
-- name: Set GNOME3 Screensaver Inactivity Timeout
+- name: Set GNOME Screensaver Inactivity Timeout
   community.general.ini_file:
     dest: /etc/dconf/db/local.d/00-security-settings
     section: org/gnome/desktop/screensaver
@@ -107,7 +107,7 @@
     create: true
   when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
-- name: Set GNOME3 screensaver lock delay after activation period
+- name: Set GNOME screensaver lock delay after activation period
   community.general.ini_file:
     dest: /etc/dconf/db/local.d/00-security-settings
     section: org/gnome/desktop/screensaver
@@ -119,7 +119,7 @@
     create: true
   when: ansible_facts["virtualization_role"] != "guest" or ansible_facts["virtualization_type"] != "docker"
 
-- name: Enable GNOME3 screensaver lock after idle period
+- name: Enable GNOME screensaver lock after idle period
   community.general.ini_file:
     dest: /etc/dconf/db/local.d/00-security-settings
     section: org/gnome/desktop/screensaver
