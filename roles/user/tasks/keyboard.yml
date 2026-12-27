@@ -3,5 +3,3 @@
     key: "/org/gnome/desktop/input-sources/sources"
     value: "{{ user_input_sources }}"
     state: present
-  become: true
-  become_user: "{{ user_login }}"
