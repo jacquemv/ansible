@@ -1,38 +1,3 @@
-- name: Install basic packages
-  ansible.builtin.dnf:
-    name:
-      - nano
-      - cronie
-      - cronie-anacron
-    state: present
-
-- name: Setup automatic update
-  ansible.builtin.dnf:
-    name:
-      - dnf5-plugin-automatic
-    allowerasing: true
-    state: present
-
-- name: Create dnf-automatic configuration file
-  ansible.builtin.template:
-    src: automatic.conf.j2
-    dest: /etc/dnf/dnf5-plugins/automatic.conf
-    owner: root
-    group: root
-    mode: "0644"
-
-- name: Start and enable systemd timer for dnf-automatic
-  ansible.builtin.service:
-    name: dnf5-automatic.timer
-    state: started
-    enabled: true
-
-- name: Enable crond
-  ansible.builtin.systemd:
-    name: crond.service
-    state: started
-    enabled: true
-
 - name: Ensure GPG check is enabled for local packages
   community.general.ini_file:
     dest: /etc/dnf/dnf.conf
@@ -43,3 +8,74 @@
     group: root
     mode: "0644"
     create: true
+
+- name: Install dnf5-plugin-automatic
+  ansible.builtin.dnf:
+    name: "{{ common_dnf_package }}"
+    state: present
+
+- name: Copy default automatic.conf if /etc/dnf/automatic.conf does not exist
+  ansible.builtin.copy:
+    src: "{{ common_dnf_default_config }}"
+    dest: "{{ common_dnf_config }}"
+    remote_src: true
+    force: false
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Configure [commands] in /etc/dnf/automatic.conf
+  community.general.ini_file:
+    path: "{{ common_dnf_config }}"
+    section: commands
+    option: "{{ item.option }}"
+    value: "{{ item.value }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { option: "upgrade_type", value: "{{ common_dnf_upgrade_type }}" }
+    - { option: "download_updates", value: "{{ common_dnf_download_updates }}" }
+    - { option: "apply_updates", value: "{{ common_dnf_apply_updates }}" }
+    - { option: "reboot", value: "{{ common_dnf_reboot }}" }
+
+- name: Ensure systemd drop-in directory exists for timer override
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ common_dnf_timer }}.d"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: common_dnf_custom_schedule | bool
+
+# OnCalendat is set twice, the first for the default schedule,
+# the second one for the custom schedule
+- name: Configure custom schedule drop-in for dnf5-automatic.timer
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/{{ common_dnf_timer }}.d/override.conf"
+    content: |
+      [Timer]
+      OnCalendar=
+      OnCalendar={{ common_dnf_on_calendar }}
+      RandomizedDelaySec={{ common_dnf_randomized_delay }}
+    owner: root
+    group: root
+    mode: "0644"
+  when: common_dnf_custom_schedule | bool
+  notify: Reload systemd daemon
+
+- name: Remove custom schedule drop-in if custom schedule is disabled
+  ansible.builtin.file:
+    path: "/etc/systemd/system/{{ common_dnf_timer }}.d/override.conf"
+    state: absent
+  when: not (common_dnf_custom_schedule | bool)
+  notify: Reload systemd daemon
+
+- name: Flush handlers before enabling timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start dnf5-automatic.timer
+  ansible.builtin.systemd_service:
+    name: "{{ common_dnf_timer }}"
+    enabled: true
+    state: started

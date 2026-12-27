@@ -5,3 +5,21 @@ common_x11_variant: "fr"
 
 # Disable the suspend mode to allow remote access
 common_disable_suspend: true
+
+# Configure dnf automatic
+common_dnf_package: dnf5-plugin-automatic
+common_dnf_timer: dnf5-automatic.timer
+common_dnf_default_config: /usr/share/dnf5/dnf5-plugins/automatic.conf
+common_dnf_config: /etc/dnf/automatic.conf
+
+# [commands] settings
+common_dnf_upgrade_type: 'security' # 'default' or 'security'
+common_dnf_download_updates: "yes"
+common_dnf_apply_updates: "yes"
+common_dnf_reboot: "never"  # 'never', 'when-changed', or 'when-needed'
+
+# Optional custom timer schedule (set common_dnf_custom_schedule: true to enable)
+# otherwise the update starts at the default schedule
+common_dnf_custom_schedule: false
+common_dnf_on_calendar: "*-*-* 02:00:00"
+common_dnf_randomized_delay: "0"
