@@ -6,3 +6,8 @@
   with_items:
     - {name: core.editor, value: nano}
     - {name: color.ui, value: "true"}
+
+- name: Install nano editor
+  ansible.builtin.dnf:
+    name: nano
+    state: present
