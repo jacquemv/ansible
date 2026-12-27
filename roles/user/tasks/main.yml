@@ -4,17 +4,20 @@
   become_user: "{{ user_login }}"
   block:
 
-    - name: Run homedir config
+    - name: Set homedir config
       ansible.builtin.include_tasks: homedir.yml
 
-    - name: Run git config
+    - name: Set git config
       ansible.builtin.include_tasks: git.yml
 
-    - name: Run gnome config
+    - name: Set gnome config
       ansible.builtin.include_tasks: gnome.yml
 
-    - name: Run gnome config
+    - name: Set keyboard config
       ansible.builtin.include_tasks: keyboard.yml
 
-    - name: Run data directories
+    - name: Disable suspend mode
+      ansible.builtin.include_tasks: suspend.yml
+
+    - name: Set data directories
       ansible.builtin.include_tasks: datadirs.yml

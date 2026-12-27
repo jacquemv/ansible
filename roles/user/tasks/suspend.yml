@@ -1,0 +1,14 @@
+- name: Disable automatic idle suspend for GNOME user
+  community.general.dconf:
+    key: "{{ item }}"
+    value: "'nothing'"
+    state: present
+  loop:
+    - "/org/gnome/settings-daemon/plugins/power/sleep-inactive-ac-type"
+    - "/org/gnome/settings-daemon/plugins/power/sleep-inactive-battery-type"
+
+- name: Change automatic blank screen delay
+  community.general.dconf:
+    key: "/org/gnome/desktop/session/idle-delay"
+    value: "uint32 900"
+    state: present

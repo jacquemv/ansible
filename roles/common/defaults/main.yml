@@ -1,3 +1,7 @@
+# French Canadian keyboard layout
 common_keymap: "ca"
 common_x11_model: "pc105"
 common_x11_variant: "fr"
+
+# Disable the suspend mode to allow remote access
+common_disable_suspend: true
