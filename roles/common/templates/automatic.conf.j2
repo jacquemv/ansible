@@ -5,36 +5,33 @@
 
 [commands]
 
-apply_updates = {{ common_dnf_automatic_apply_updates }}
-download_updates = {{ common_dnf_automatic_download_updates }}
-upgrade_type = {{ common_dnf_automatic_upgrade_type }}
-random_sleep = {{ common_dnf_automatic_random_sleep }}
+apply_updates = true
+download_updates = true
+upgrade_type = security
+random_sleep = 300
 
 [emitters]
 
-emit_via = {{ common_dnf_automatic_emit_via }}
-system_name = {{ common_dnf_automatic_system_name }}
+emit_via = stdio
+system_name = {{ ansible_facts["nodename"] }}
 
 [command]
 
-command_format = {{ common_dnf_automatic_command_format }}
-stdin_format = {{ common_dnf_automatic_stdin_format }}
+command_format = cat
+stdin_format = "{body}"
 
 [command_email]
 
-command_format = {{ common_dnf_automatic_email_command_format }}
-stdin_format = {{ common_dnf_automatic_email_stdin_format }}
-email_from = {{ common_dnf_automatic_email_from }}
-email_to = {{ common_dnf_automatic_email_to }}
+command_format = "mail -s {subject} -r {email_from} {email_to}"
+stdin_format = "{body}"
+email_from = root
+email_to = root
 
 [email]
 
-email_from = {{ common_dnf_automatic_email_from }}
-email_to = {{ common_dnf_automatic_email_to }}
-email_host = {{ common_dnf_automatic_email_host }}
+email_from = root
+email_to = root
+email_host = localhost
 
 [base]
-
-{% for key, value in common_dnf_automatic_base_overrides.items() %}
-{{ key }} = {{ value }}
-{% endfor %}
+# this dict can be used to override arbitrary settings from dnf.conf
