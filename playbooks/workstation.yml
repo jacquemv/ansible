@@ -1,16 +1,46 @@
 ---
-- name: Install virtual-machine configuration
-  import_playbook: virtualmachine.yml
+- name: Install minimal configuration
+  import_playbook: minimal.yml
 
 - name: Install workstation
   hosts: local
   become: true
   tasks:
 
+    - name: Install chrome
+      ansible.builtin.include_role:
+        name: chrome
+
+    - name: Install VSCode
+      ansible.builtin.include_role:
+        name: vscode
+
+    - name: Install C++
+      ansible.builtin.include_role:
+        name: cpp
+
+    - name: Install python/anaconda
+      ansible.builtin.include_role:
+        name: anaconda
+
+    - name: Install graphical tools
+      ansible.builtin.include_role:
+        name: graphics
+
+    - name: Install LaTeX
+      ansible.builtin.include_role:
+        name: latex
+
+    - name: Install Zotero
+      ansible.builtin.include_role:
+        name: zotero
+
     - name: Configure data disks
       ansible.builtin.include_role:
         name: disks
+      when: ansible_facts['virtualization_role'] | default('NA') != 'guest'
 
     - name: Configure backup of home directories
       ansible.builtin.include_role:
         name: backup
+      when: ansible_facts['virtualization_role'] | default('NA') != 'guest'

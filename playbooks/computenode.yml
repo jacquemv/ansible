@@ -14,3 +14,8 @@
     - name: Install python/anaconda
       ansible.builtin.include_role:
         name: anaconda
+
+    - name: Configure data disks
+      ansible.builtin.include_role:
+        name: disks
+      when: ansible_facts['virtualization_role'] | default('NA') != 'guest'
