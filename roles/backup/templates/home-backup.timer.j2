@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily timer for /home backup
+
+[Timer]
+OnCalendar={{ backup_on_calendar }}
+RandomizedDelaySec={{ backup_randomized_delay }}
+Persistent={{ 'true' if backup_persistent else 'false' }}
+
+[Install]
+WantedBy=timers.target

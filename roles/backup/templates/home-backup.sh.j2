@@ -1,0 +1,4 @@
+#!/bin/sh
+/usr/bin/rsync {{ backup_rsync_opts | join(" ") }} \
+    {% for item in backup_excludes %}--exclude="{{ item }}" {% endfor %} \
+    {{ backup_source }} {{ backup_dest }}

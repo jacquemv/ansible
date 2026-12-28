@@ -1,0 +1,22 @@
+backup_source: "/home/"
+backup_dest: "/backup/home/"
+backup_script: "/usr/local/bin/home-backup.sh"
+
+# Rsync options (-a = archive, -H = hard-links, --delete = mirror deletions)
+backup_rsync_opts:
+  - "-a"
+  - "--delete"
+  - "--numeric-ids"
+
+# Optional directories/files to exclude (relative to /home/)
+backup_excludes:
+  - "*/.cache/*"
+  - "*/.local/share/Trash/*"
+
+# Systemd timer schedule (daily)
+backup_on_calendar: "*-*-* 18:40:00"
+backup_randomized_delay: "1m"
+backup_persistent: true
+
+# Run a single backup immediately if /backup/home is currently empty
+backup_run_initial: true

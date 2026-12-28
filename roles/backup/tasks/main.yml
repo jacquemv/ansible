@@ -1,22 +1,62 @@
-- name: Install rclone
-  ansible.builtin.dnf:
-    name:
-      - rclone
+- name: Ensure rsync is installed
+  ansible.builtin.package:
+    name: rsync
     state: present
 
-- name: Create home backup directory
+- name: Ensure backup destination directory exists
   ansible.builtin.file:
-    path: /backup/home
-    owner: root
-    group: root
-    mode: "0755"
+    path: "{{ backup_dest }}"
     state: directory
-
-# file names in cron.daily must not contain a dot (.)
-- name: Install backup script in cron.daily
-  ansible.builtin.template:
-    src: backup-home.sh
-    dest: /etc/cron.daily/backup-home
     owner: root
     group: root
     mode: "0755"
+
+- name: Deploy home-backup shell script
+  ansible.builtin.template:
+    src: home-backup.sh.j2
+    dest: "{{ backup_script }}"
+    owner: root
+    group: root
+    mode: "0744"
+
+- name: Deploy home-backup.service unit
+  ansible.builtin.template:
+    src: home-backup.service.j2
+    dest: /etc/systemd/system/home-backup.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd daemon
+
+- name: Deploy home-backup.timer unit
+  ansible.builtin.template:
+    src: home-backup.timer.j2
+    dest: /etc/systemd/system/home-backup.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd daemon
+
+- name: Flush handlers before enabling timer
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start home-backup.timer
+  ansible.builtin.systemd_service:
+    name: home-backup.timer
+    enabled: true
+    state: started
+
+- name: Check if destination directory is empty
+  ansible.builtin.find:
+    paths: "{{ backup_dest }}"
+    file_type: any
+  register: backup_contents
+  when: backup_run_initial | bool
+
+- name: Run initial backup if destination is empty
+  ansible.builtin.systemd_service:
+    name: home-backup.service
+    state: started
+  when:
+    - backup_run_initial | bool
+    - backup_contents.matched == 0

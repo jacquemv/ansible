@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily backup of {{ backup_source }} to {{ backup_dest }}
+After=local-fs.target
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=idle
+ExecStart={{ backup_script }}
