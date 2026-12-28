@@ -1,5 +1,19 @@
 # security auditing and fixing
-# https://www.open-scap.org/tools/scap-workbench/
+# https://www.open-scap.org/security-policies/scap-security-guide/
 
-sudo dnf install scap-workbench
-scap-workbench
+# install packages
+sudo dnf install scap-security-guide openscap-scanner
+
+# find profiles
+oscap info /usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml
+
+# run audit
+sudo oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_standard \
+                      --results /tmp/results.xml \
+                      /usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml
+
+# generate report
+sudo oscap xccdf generate report /tmp/results.xml > /tmp/report.html
+
+# view report
+firefox /tmp/report.html &
