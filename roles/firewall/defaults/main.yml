@@ -1,0 +1,27 @@
+firewall_default_zone: public
+firewall_internal_zone: internal
+firewall_trusted_subnets:
+  - "{{ ansible_facts['default_ipv4']['network'] }}/24"
+
+# Services and ports allowed ONLY from trusted subnets (internal zone)
+firewall_internal_services:
+  - ssh
+  - mdns
+
+firewall_internal_ports: []
+
+# Default services to strip from the internal zone (optional cleanup)
+firewall_internal_removed_services:
+  - samba-client
+  - dhcpv6-client
+  - cockpit
+
+# Services and ports allowed from anywhere (public zone)
+firewall_public_services: []
+firewall_public_ports: []
+
+# Default services to strip from the public zone
+firewall_public_removed_services:
+  - ssh
+  - cockpit
+  - dhcpv6-client
