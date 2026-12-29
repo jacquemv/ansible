@@ -2,11 +2,27 @@
 
 function print_help() {
     echo "usage: sudo ./manage --scan-ip"
+    echo "       sudo ./manage --security-audit"
     echo ""
     echo "description:"
     echo "    manage local network"
 }
 
+function security_audit () {
+    # https://www.open-scap.org/security-policies/scap-security-guide/
+    dnf install -y scap-security-guide openscap-scanner
+    # find profiles
+    oscap info /usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml
+    # run audit
+    rm -f /tmp/results.xml /tmp/report.html
+    oscap xccdf eval --profile xccdf_org.ssgproject.content_profile_standard \
+                     --results /tmp/results.xml \
+                     /usr/share/xml/scap/ssg/content/ssg-fedora-ds.xml
+    # generate report
+    oscap xccdf generate report /tmp/results.xml > /tmp/report.html
+    # view report
+    sudo -u jacquem firefox /tmp/report.html &
+}
 
 # ensure that there is at least one argument
 if [[ $# < 1 ]]; then
@@ -25,6 +41,9 @@ case $1 in
     --scan-ip)
         which arp-scan > /dev/null || dnf install -y arp-scan
         arp-scan -lx
+        ;;
+    --security-audit)
+        security_audit
         ;;
     *)
         print_help
