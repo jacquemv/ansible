@@ -1,3 +1,6 @@
+# manage firewall
+common_manage_firewall: true
+
 # French Canadian keyboard layout
 common_keymap: "ca"
 common_x11_model: "pc105"

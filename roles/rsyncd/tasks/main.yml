@@ -45,9 +45,10 @@
 - name: Allow rsyncd through firewalld
   ansible.posix.firewalld:
     service: rsyncd
-    permanent: true
     state: enabled
+    permanent: true
     immediate: true
+  when: rsyncd_manage_firewall | bool
 
 - name: Enable and start rsyncd service
   ansible.builtin.systemd:

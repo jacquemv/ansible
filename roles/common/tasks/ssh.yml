@@ -4,6 +4,7 @@
     state: enabled
     immediate: true
     permanent: true
+  when: common_manage_firewall | bool
 
 - name: Disable ssh root login
   ansible.builtin.lineinfile:

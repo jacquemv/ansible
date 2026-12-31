@@ -107,3 +107,4 @@
     state: enabled
     immediate: true
     permanent: true
+  when: gitserver_manage_firewall | bool
