@@ -9,6 +9,15 @@
       ansible.builtin.include_role:
         name: common
 
+    - name: Set up network time protocol
+      ansible.builtin.include_role:
+        name: ntpclient
+      vars:
+        ntpclient_servers:
+          - tic.iro.umontreal.ca
+      # if on campus
+      when: "'192.168.' not in ansible_facts['default_ipv4']['address']"
+
     # this assumes that an account 'jacquem' has been created
     - name: Configure user environment
       ansible.builtin.include_role:
