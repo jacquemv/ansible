@@ -40,6 +40,12 @@ function security_audit () {
     sudo -u jacquem firefox /tmp/report.html &
 }
 
+function reset_firewall () {
+    rm -rf /etc/firewalld/zones/*
+    cp /usr/lib/firewalld/zones/*.xml /etc/firewalld/zones
+    firewall-cmd --reload
+}
+
 function generate_ssh_key () {
     keyfile=~/.ssh/id_ed25519-`hostname`-`date +%Y%m`
     if [ -f $keyfile ]; then
@@ -72,6 +78,10 @@ case $1 in
         ;;
     --generate-ssh-key)
         generate_ssh_key
+        ;;
+    --reset-firewall)
+        require_root
+        reset_firewall
         ;;
     *)
         print_help

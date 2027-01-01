@@ -22,6 +22,6 @@ firewall_public_ports: []
 
 # Default services to strip from the public zone
 firewall_public_removed_services:
-  - ssh
+  - mdns
   - cockpit
   - dhcpv6-client

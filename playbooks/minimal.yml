@@ -5,11 +5,13 @@
 
   tasks:
 
-    - name: Common installation
+    - name: Common setup
       ansible.builtin.include_role:
         name: common
+      vars:
+        common_manage_firewall: false
 
-    - name: Set up network time protocol
+    - name: Configure network time protocol
       ansible.builtin.include_role:
         name: ntpclient
       vars:
@@ -17,6 +19,12 @@
           - tic.iro.umontreal.ca
       # if on campus
       when: "'192.168.' not in ansible_facts['default_ipv4']['address']"
+
+    - name: Configure mDNS discovery (avahi)
+      ansible.builtin.include_role:
+        name: avahi
+      vars:
+        avahi_manage_firewall: false
 
     # this assumes that an account 'jacquem' has been created
     - name: Configure user environment

@@ -44,3 +44,13 @@
       ansible.builtin.include_role:
         name: backup
       when: ansible_facts['virtualization_role'] | default('NA') != 'guest'
+
+    - name: Configure firewall
+      ansible.builtin.include_role:
+        name: firewall
+      vars:
+        firewall_public_services:
+          - ssh
+        firewall_internal_services:
+          - ssh
+          - mdns
